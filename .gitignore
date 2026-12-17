@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Data files — keep raw CSVs out of git (see DATA_UPLOAD.md for LFS guidance)
+data/*.csv
+data/*.zip
+data/*.gz
+data/*.parquet
+# Allow small synthetic sample files explicitly with git add -f
+!data/.gitkeep
+
+# Outputs
+outputs/
+*.log
+
+# Editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
