@@ -1,9 +1,14 @@
-# NFL Big Data Bowl — Player-Proximity Graph Analysis
+# NFL Big Data Bowl 2027 -- Player-Proximity Graph Analysis
 
 A learning project that models an NFL play as a **player-proximity graph** and computes
 graph metrics to explore spacing, isolation, and team structure.
 
 This is a personal exploration project, not an official submission.
+
+> **Getting the data:** See [DATA_UPLOAD.md](DATA_UPLOAD.md) for the complete
+> step-by-step guide -- Kaggle account, API credentials, one-command download,
+> and troubleshooting.  Run `./scripts/download_data.sh` once you have set up
+> credentials.
 
 ---
 
@@ -22,35 +27,22 @@ From this graph we compute:
 
 | Metric | What it tells you |
 |--------|-------------------|
-| **Degree** | How many players are within striking distance — a high-degree defender is in a crowd. |
-| **Degree centrality** | Degree normalised 0→1. 1 = connected to everyone on the field. |
-| **Closeness centrality** | How quickly a player could "reach" the whole formation — high = well-positioned. |
-| **Betweenness centrality** | How often a player sits on the shortest path between two others — high = a key connector or blocker. |
-| **Isolation score** | Ball-carrier only: `1 − degree_centrality`. 1 = completely alone, 0 = surrounded. |
-| **Connected components** | How many disconnected clusters exist — a high number means the formation has gaps. |
+| **Degree** | How many players are within striking distance -- a high-degree defender is in a crowd. |
+| **Degree centrality** | Degree normalised 0 to 1.  1 = connected to everyone on the field. |
+| **Closeness centrality** | How quickly a player could "reach" the whole formation -- high = well-positioned. |
+| **Betweenness centrality** | How often a player sits on the shortest path between two others -- high = a key connector or blocker. |
+| **Isolation score** | Ball-carrier only: `1 - degree_centrality`.  1 = completely alone, 0 = surrounded. |
+| **Connected components** | How many disconnected clusters exist -- a high number means the formation has gaps. |
 
-**How to read the plot:** Blue dots are offense, red dots are defense, the ⭐ is the
-ball carrier. White lines connect players who are within the threshold distance; a
-brighter/thicker line means they are closer together.
-
----
-
-## Where does the data come from?
-
-The official NFL Big Data Bowl datasets are released on Kaggle:
-- [NFL Big Data Bowl (various years)](https://www.kaggle.com/competitions/nfl-big-data-bowl-2024/data)
-
-Download `tracking_week_1.csv` (or any week) and place it in `data/`.
-See [DATA_UPLOAD.md](DATA_UPLOAD.md) for step-by-step instructions on adding data.
-
-**This project does not ship any data files.**  The analysis script can run on a
-built-in synthetic frame so you can try it immediately without any download.
+**How to read the plot:** Blue dots are offense, red dots are defense, the star is the
+ball carrier.  White lines connect players who are within the threshold distance; a
+brighter line means they are closer together.
 
 ---
 
 ## Setup
 
-Requires Python ≥ 3.9.
+Requires Python 3.7+.
 
 ```bash
 # From the repo root
@@ -58,23 +50,28 @@ python3 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 
 pip install --upgrade pip
-pip install -r requirements.txt  # or: pip install -e ".[dev]"
+pip install -r requirements.txt
+pip install kaggle "urllib3<2"   # kaggle CLI + OpenSSL 1.0.2 compatibility
 ```
+
+See [DATA_UPLOAD.md](DATA_UPLOAD.md) for why `urllib3<2` is pinned and how to
+get credentials on a remote machine.
 
 ---
 
-## Run the analysis
+## Quick start
 
-### Quick demo (no data needed)
+### Demo (no data needed)
 
 ```bash
 python run_analysis.py
 ```
 
-Expected output (approximate — synthetic data, may vary slightly):
+This runs on a built-in synthetic frame so the participant can try it without
+downloading anything.  Expected output (approximate):
 
 ```
-No CSV supplied — using synthetic demo frame.
+No CSV supplied -- using synthetic demo frame.
 
 === Proximity Graph (synthetic demo, threshold=5.0 yds) ===
   Players     : 22
@@ -87,42 +84,61 @@ No CSV supplied — using synthetic demo frame.
 --- Per-player metrics (top 10 by betweenness centrality) ---
 ...
 
-Plot saved → proximity_graph.png
+Plot saved -> proximity_graph.png
 ```
 
-The plot is saved to `proximity_graph.png` in the repo root.
+### Real 2027 competition data
 
-### Real NFL tracking data
+First download the data (one-time, see [DATA_UPLOAD.md](DATA_UPLOAD.md)):
 
 ```bash
-python run_analysis.py data/tracking_week_1.csv --frame 10 --threshold 5
+./scripts/download_data.sh
 ```
+
+Then run on a real play:
+
+```bash
+python run_analysis.py --mode 2027 \
+  --tracking data/game_tracking_2023.csv \
+  --game-id 2023091008 --play-id 3745
+```
+
+This analyses game 2023091008, play 3745 (a GB vs CHI play from Week 1 2023)
+at the ball-snap timestamp.  The script automatically joins `data/players.csv`
+and `data/player_play.csv` to look up player names and team abbreviations.
+
+#### All flags for 2027 mode
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--frame N` | (all rows) | Extract only frameId N from the CSV |
+| `--mode 2027` | (required) | Use the 2027 three-file format |
+| `--tracking PATH` | (required) | Path to `game_tracking_*.csv` |
+| `--players PATH` | `data/players.csv` | Path to `players.csv` |
+| `--player-play PATH` | `data/player_play.csv` | Path to `player_play.csv` |
+| `--game-id N` | (required) | Integer game identifier |
+| `--play-id N` | (required) | Integer play identifier |
+| `--time ISO` | ball_snap | Specific timestamp to use as the frame |
 | `--threshold N` | 5.0 | Edge distance threshold in yards |
-| `--output path.png` | proximity_graph.png | Where to save the plot |
+| `--output PATH` | `proximity_graph.png` | Where to save the plot |
+
+#### Legacy CSV mode (pre-2027 format)
+
+```bash
+python run_analysis.py data/tracking.csv --frame 10 --threshold 5
+```
 
 ---
 
 ## Run the tests
 
 ```bash
-pytest                        # all tests with verbose output
-pytest --cov=src/databowl     # with coverage report
+pytest -v
 ```
 
-Expected output:
-```
-collected 24 items
-
-tests/test_loader.py ........
-tests/test_graph.py ..........
-tests/test_analysis.py ......
-
-24 passed in 1.23s
-```
+The test suite uses only small synthetic frames -- it never reads the real
+data files.  All 2027-format tests use synthetic DataFrames with the real
+2027 column names (`nfl_id`, `display_name`, `team_abbr`, etc.) so they
+pass without downloading anything.
 
 ---
 
@@ -130,22 +146,20 @@ tests/test_analysis.py ......
 
 ```
 .
-├── run_analysis.py          Main entry point — builds graph, prints metrics, saves plot
+├── scripts/
+│   └── download_data.sh     One-command data download (see DATA_UPLOAD.md)
+├── run_analysis.py          Main entry point -- builds graph, prints metrics, saves plot
 ├── requirements.txt         Pinned dependencies
 ├── pyproject.toml           Package metadata (editable install)
 ├── src/
-│   └── databowl/            Python package (see src/databowl/README.md)
-│       ├── loader.py        Load CSV data or generate synthetic frames
+│   └── databowl/
+│       ├── loader.py        Load CSV data (legacy + 2027) or generate synthetic frames
 │       ├── graph.py         Build the proximity graph (scipy + networkx)
 │       ├── analysis.py      Compute degree, centrality, isolation, components
 │       └── plot.py          Visualise graph on a football field (matplotlib)
-├── tests/                   pytest test suite (see tests/README.md)
-│   ├── test_loader.py
-│   ├── test_graph.py
-│   └── test_analysis.py
-├── data/                    Put your CSV files here (gitignored — see DATA_UPLOAD.md)
-├── notebooks/               Jupyter notebooks for exploration (optional)
-├── DATA_UPLOAD.md           How to add a dataset to this project
+├── tests/                   pytest test suite (synthetic data only, never real files)
+├── data/                    Put downloaded files here (gitignored -- see DATA_UPLOAD.md)
+├── DATA_UPLOAD.md           Complete guide: Kaggle account, credentials, download
 └── proximity_graph.png      Generated plot (after running the analysis)
 ```
 

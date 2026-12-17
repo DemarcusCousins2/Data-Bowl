@@ -10,17 +10,20 @@ build/
 .coverage
 htmlcov/
 
-# Data files — keep raw CSVs out of git (see DATA_UPLOAD.md for LFS guidance)
-data/*.csv
-data/*.zip
-data/*.gz
-data/*.parquet
-# Allow small synthetic sample files explicitly with git add -f
+# Data files -- never commit competition data (see DATA_UPLOAD.md)
+# GitHub rejects files over 100 MB; Kaggle rules forbid redistribution.
+data/*
 !data/.gitkeep
+!data/README.md
 
-# Outputs
+# Generated analysis outputs
 outputs/
 *.log
+*.png
+
+# Process evidence (captured to task evidence directory, not project docs)
+DECISIONS.md
+code-review.md
 
 # Editor / OS
 .DS_Store
