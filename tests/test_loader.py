@@ -25,6 +25,11 @@ class TestMakeSyntheticFrame:
         df = make_synthetic_frame()
         assert df["is_ball_carrier"].sum() == 1
 
+    def test_ball_carrier_id_respected(self):
+        df = make_synthetic_frame(ball_carrier_id=3)
+        assert df.loc[df["nflId"] == 3, "is_ball_carrier"].iloc[0]
+        assert not df.loc[df["nflId"] == 1, "is_ball_carrier"].iloc[0]
+
     def test_coordinates_in_field_bounds(self):
         df = make_synthetic_frame(rng=np.random.default_rng(0))
         assert df["x"].between(0, 120).all()

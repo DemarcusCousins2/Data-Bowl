@@ -57,6 +57,7 @@ def make_synthetic_frame(
     xs = np.concatenate([off_x, def_x])
     ys = np.concatenate([off_y, def_y])
 
+    is_ball_carrier = [nid == ball_carrier_id for nid in nfl_ids]
     return pd.DataFrame(
         {
             "nflId": nfl_ids,
@@ -64,6 +65,6 @@ def make_synthetic_frame(
             "x": xs,
             "y": ys,
             "team": teams,
-            "is_ball_carrier": [True] + [False] * (n_total - 1),
+            "is_ball_carrier": is_ball_carrier,
         }
     )

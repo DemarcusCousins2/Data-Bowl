@@ -34,10 +34,10 @@ class TestBuildProximityGraph:
         assert pg.n_nodes() == 10
 
     def test_close_players_connected(self):
-        # Two players 2 yards apart — should be connected with threshold=5
+        # Two players 2 yards apart — should produce exactly 1 edge
         df = _two_player_frame(40.0, 26.0, 42.0, 26.0)
         pg = build_proximity_graph(df, proximity_threshold=5.0)
-        assert pg.n_edges() > 0
+        assert pg.n_edges() == 1
 
     def test_far_players_not_connected(self):
         # Two players 10 yards apart — should NOT be connected with threshold=5

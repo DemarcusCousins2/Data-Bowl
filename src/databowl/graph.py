@@ -56,7 +56,8 @@ class ProximityGraph:
         return len(self.node_ids)
 
     def n_edges(self) -> int:
-        return self.adj.nnz
+        # adj stores both (i,j) and (j,i) for each undirected edge, so halve nnz
+        return self.adj.nnz // 2
 
 
 def build_proximity_graph(
