@@ -10,7 +10,7 @@
 # Requirements:
 #   - kaggle CLI installed (pip install kaggle)
 #   - ~/.kaggle/kaggle.json with valid API credentials
-#   - Competition accepted at https://www.kaggle.com/competitions/nfl-big-data-bowl-2027
+#   - Competition accepted at https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/data
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -45,7 +45,7 @@ echo "Checking access to '${COMPETITION}'..."
 if ! kaggle competitions files "${COMPETITION}" &> "${_PROBE}"; then
     if grep -q "403" "${_PROBE}" 2>/dev/null; then
         echo "ERROR: 403 Forbidden -- you have not accepted the competition rules." >&2
-        echo "  Fix: visit https://www.kaggle.com/competitions/${COMPETITION}" >&2
+        echo "  Fix: visit https://www.kaggle.com/competitions/${COMPETITION}/data" >&2
         echo "  and click the 'Join Competition' / 'I Understand and Accept' button." >&2
     else
         # Print only the first 10 lines; avoids leaking long credential traces.

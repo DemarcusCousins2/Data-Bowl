@@ -1,5 +1,7 @@
 # Getting the Data
 
+**Dataset:** [https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/data](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/data)
+
 The competition data is **not stored in this repository**.  GitHub refuses files
 over 100 MB, and the Kaggle competition rules prohibit redistributing the data
 outside Kaggle.  Every collaborator fetches their own copy directly from Kaggle.
@@ -21,7 +23,7 @@ That is the only command needed after the one-time setup below.
 ### Step 1 -- Create a Kaggle account and join the competition
 
 1. Create a free account at <https://www.kaggle.com> if you do not have one.
-2. Open <https://www.kaggle.com/competitions/nfl-big-data-bowl-2027>.
+2. Open <https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/data>.
 3. Click **Join Competition** (or **I Understand and Accept**) and accept the
    competition rules.
 
@@ -152,7 +154,7 @@ You need at least **5 GB free** before running the script.
 |---|---|---|
 | `Could not find kaggle.json` | File not at `~/.kaggle/kaggle.json` | Create the directory and copy the file: `mkdir -p ~/.kaggle && cp kaggle.json ~/.kaggle/ && chmod 600 ~/.kaggle/kaggle.json` |
 | `401 Unauthorized` | Wrong username or key in `kaggle.json` | Re-download `kaggle.json` from Kaggle Settings > API > Create Legacy API Key |
-| `403 Forbidden` | Competition rules not accepted | Visit <https://www.kaggle.com/competitions/nfl-big-data-bowl-2027> and click **Join Competition** |
+| `403 Forbidden` | Competition rules not accepted | Visit <https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/data> and click **Join Competition** |
 | `ImportError: urllib3 v2 only supports OpenSSL 1.1.1+` | Old system OpenSSL, `urllib3>=2` installed | Run `pip install "urllib3<2"` |
 | `Not enough disk space` | Less than 5 GB available | Free up space: `df -h .` shows current usage; `du -sh data/*` shows what is already downloaded |
 | Download stalls or times out | Slow or flaky connection | Re-run `./scripts/download_data.sh`; it overwrites partial files cleanly |

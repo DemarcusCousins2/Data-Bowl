@@ -5,10 +5,10 @@ graph metrics to explore spacing, isolation, and team structure.
 
 This is a personal exploration project, not an official submission.
 
-> **Getting the data:** See [DATA_UPLOAD.md](DATA_UPLOAD.md) for the complete
-> step-by-step guide -- Kaggle account, API credentials, one-command download,
-> and troubleshooting.  Run `./scripts/download_data.sh` once you have set up
-> credentials.
+> **Getting the data:** Dataset: [nfl-big-data-bowl-2027/data](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/data).
+> See [DATA_UPLOAD.md](DATA_UPLOAD.md) for the complete step-by-step guide --
+> Kaggle account, API credentials, one-command download, and troubleshooting.
+> Run `./scripts/download_data.sh` once you have set up credentials.
 
 ---
 
