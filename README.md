@@ -1,9 +1,11 @@
 # NFL Big Data Bowl 2027 -- Player-Proximity Graph Analysis
 
-A learning project that models an NFL play as a **player-proximity graph** and computes
-graph metrics to explore spacing, isolation, and team structure.
+> **Team roadmap and submission plan:** [ROADMAP.md](ROADMAP.md) --
+> research question, roles, timeline, and definition of done for the Jan 6 submission.
 
-This is a personal exploration project, not an official submission.
+A project exploring NFL tracking data, with a focus on whether combine hoop-drill
+bend predicts pass-rush effectiveness in games, and how arm length and physical
+traits relate to pass-rush outcomes.
 
 > **Getting the data:** Dataset: [nfl-big-data-bowl-2027/data](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/data).
 > See [DATA_UPLOAD.md](DATA_UPLOAD.md) for the complete step-by-step guide --
