@@ -111,9 +111,10 @@ below significance on n=77. Interior: rho=-0.021 (n=57); report as null result.
 
 **Step 3 -- Binned arm analysis (Person B, ~0.5 day)**
 Four bands: <32" (n=39), 32-33" (n=21), 33-34" (n=30), >=34" (n=7). Bar chart:
-mean sack_rate + 95% t-CI per band. Mann-Whitney result: 32-33" > <32" p=0.0001;
-33-34" vs >=34" p=0.175 (not significant). The figure shows a floor, not a linear
-trend. Note n=7 for >=34" explicitly.
+mean sack_rate + 95% t-CI per band. Re-run Mann-Whitney on sack_rate bands (feasibility
+MWs were on pressure_rate: 32-33" > <32" p=0.0001; 33-34" vs >=34" p=0.175 --
+both from pressure_rate). The figure should show a floor, not a linear trend.
+Note n=7 for >=34" explicitly.
 
 **Step 4 -- Falsifier transparency section (Person B, ~0.5 day)**
 Report both the arm-sack (clean) and arm-pressure (confounded) results side by side.

@@ -38,8 +38,10 @@ for sack_rate (the feasibility permutation test was run for pressure_rate).
 
 **What the feasibility analysis shows about size-mediation (the twist):**
 The feasibility analysis ran weight adjustments against the pressure_rate outcome
-(n = 97 edge, no OLB for coverage reasons) and found arm's partial effect fell
-from rho = 0.512 to partial r = 0.192 [0.013, 0.376] after controlling for weight,
+(listed as n = 97 in the log -- likely the same 97 players as the sack_rate analysis
+because OLBs in this dataset have no combine arm data, making "no OLB" vacuous; Person B
+should verify) and found arm's partial effect fell from rho = 0.512 to partial r = 0.192
+[0.013, 0.376] after controlling for weight,
 and to r = 0.079 [-0.069, 0.332] (not significant) at n = 77 after additionally
 controlling for speed.  These numbers indicate arm partly proxies for body size.
 The same adjustments must be run for sack_rate in the final notebook (see Person B
@@ -72,8 +74,9 @@ confounded; sack_rate (rho = 0.421) is the clean metric.
 
 **Secondary (get-off):**
 Bias-adjusted rho(get_off, pressure_rate) = -0.361, 95% CI = [-0.529, -0.194],
-n = 131 (DL players, OLBs excluded: 0% get_off coverage).  Real signal but
-weaker than initially estimated; not the headline.
+n = 120-131 (the feasibility log shows 120 DL without OLBs; the prior analysis
+document says 131 -- Person B must reconcile).  OLBs excluded: 0% get_off coverage.
+Real signal but weaker than initially estimated; not the headline.
 
 **Hook:**
 The public arm-length debate around Rueben Bain.  He is NOT in this dataset --
