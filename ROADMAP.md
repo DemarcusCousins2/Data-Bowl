@@ -32,20 +32,20 @@ for the exact word limit, figure limit, and notebook requirements before writing
 
 **Main result:**
 Spearman rho(arm_length, sack_rate) = 0.421, 95% CI = [0.242, 0.573], n = 97
-edge rushers (EDGE+OLB+DE, >= 50 snaps), permutation p < 0.001 (2000 permutations,
-one-sided).  This is the submission headline.
+edge rushers (EDGE+OLB+DE, >= 50 snaps), Fisher-z analytical p = 0.0000.  This is
+the submission headline.  Person B must also run a permutation test specifically
+for sack_rate (the feasibility permutation test was run for pressure_rate).
 
-**What adjustments show (the twist):**
-
-| Adjustment | Partial r | 95% CI | n | Significant? |
-|------------|-----------|--------|---|--------------|
-| None (unadjusted Spearman) | 0.421 | [0.242, 0.573] | 97 | Yes |
-| Controlling for combine_weight | 0.192 | [0.013, 0.376] | 97 | Yes (barely) |
-| Controlling for weight + ten_yd_split | 0.079 | [-0.069, 0.332] | 77 | No |
-
-The arm effect is partly proxying for body size.  The honest claim is that arm
-predicts sacks partly through size and partly independently, but the precise
-split cannot be resolved at this n.
+**What the feasibility analysis shows about size-mediation (the twist):**
+The feasibility analysis ran weight adjustments against the pressure_rate outcome
+(n = 97 edge, no OLB for coverage reasons) and found arm's partial effect fell
+from rho = 0.512 to partial r = 0.192 [0.013, 0.376] after controlling for weight,
+and to r = 0.079 [-0.069, 0.332] (not significant) at n = 77 after additionally
+controlling for speed.  These numbers indicate arm partly proxies for body size.
+The same adjustments must be run for sack_rate in the final notebook (see Person B
+tasks) -- they are directionally expected to hold but have not been confirmed for
+sack_rate.  When the full adjustment makes arm non-significant, the report must say
+"no clear independent effect after full adjustment," never "no effect."
 
 **Arm-length band analysis (sack_rate -- values confirmed in FINDINGS.md;
 must be re-run in the final notebook):**
@@ -57,10 +57,11 @@ must be re-run in the final notebook):**
 | 33-34" | 30 | 0.0060 |
 | >= 34" | 7 | 0.0054 |
 
-Mann-Whitney (32-33" > < 32"): p = 0.0001.  Above 32" the bands plateau (CIs
-all overlap).  The story is a floor, not a ceiling: short arms are penalized,
-but longer is not always better past 32".  Note the n = 7 for >= 34" explicitly
-in every figure.
+Mann-Whitney (32-33" > < 32"): p = 0.0001 (computed on pressure_rate bands in
+the feasibility run; must be re-run on sack_rate bands in the final notebook --
+see Person A/B tasks).  Above 32" the bands plateau (CIs all overlap).  The story
+is a floor, not a ceiling: short arms are penalized, but longer is not always
+better past 32".  Note the n = 7 for >= 34" explicitly in every figure.
 
 **Why arm vs pressure_rate was dropped as the primary outcome:**
 Arm length correlates with get_off recording coverage (rho = 0.320, p = 0.011),
@@ -124,14 +125,16 @@ snaps, sacks, sack_rate, get_off); re-run band table; data-quality note.
 
 | Task | Done when |
 |------|-----------|
-| Spearman rho (arm vs sack_rate), 95% Fisher-z CI, permutation p | Numbers match feasibility: rho = 0.421 [0.242, 0.573], perm-p < 0.001 |
-| Partial rho (arm vs sack_rate, controlling for weight), bootstrap CI | Matches: r = 0.192 [0.013, 0.376] |
-| Partial rho (arm vs sack_rate, controlling for weight + speed, n = 77) | Matches: r = 0.079, not significant; CI reported |
-| Rank-OLS robustness: arm predicting rank(sack_rate), controlling for weight | Method chosen and documented; CI reported |
+| Spearman rho (arm vs sack_rate), 95% Fisher-z CI | Confirmed: rho = 0.421 [0.242, 0.573], p = 0.0000; CI and p in notebook |
+| Permutation test (arm vs sack_rate, one-sided, >= 2000 permutations) | perm-p reported; feasibility test was for pressure_rate so this is a new run |
+| Partial rho (arm vs sack_rate, controlling for weight), bootstrap CI | Value and CI reported; feasibility value 0.192 was from pressure_rate -- verify direction holds for sack_rate |
+| Partial rho (arm vs sack_rate, controlling for weight + speed, n = 77) | Value and CI reported; feasibility value 0.079 was from pressure_rate -- verify direction holds |
+| Mann-Whitney (32-33" > < 32") re-run on sack_rate bands | Significance test on sack_rate bands confirmed; feasibility MW was on pressure_rate bands |
+| Rank-OLS robustness: arm predicting rank(sack_rate), controlling for weight | Method documented; CI reported |
 | Snap-threshold robustness: check at >= 30 and >= 75 snaps | Whether headline direction holds reported |
 | Edge-definition robustness: check EDGE+DE only (without OLB) | Whether direction holds without OLBs reported |
-| Interior null result: Spearman(arm, sack_rate) for interior players (n approx 57) | Current value confirmed and reported as null |
-| Get-off secondary section: bias-adjusted rho = -0.361, CI, n = 131; OLB exclusion documented | Numbers confirmed in notebook; section written |
+| Interior null result: Spearman(arm, sack_rate) for interior players | Value confirmed and reported as null |
+| Get-off secondary section: bias-adjusted rho = -0.361, CI; verify n (log shows 120, prior analysis 131); OLB exclusion documented | Numbers confirmed in notebook; n reconciled; section written |
 
 **Handoffs to Person C:** final figures as PNG files with descriptive filenames;
 stats table; get-off section draft.
@@ -162,13 +165,13 @@ Person B's figures and stats (needed before final writeup).
 ## 4. Timeline
 
 Holiday-lighter days: Dec 24-25 (Christmas) and Dec 31-Jan 1 (New Year).
-Milestones are set to avoid these days; build in slack around them.
+Build in slack around these days; the milestones below fall before or after them.
 
 | Milestone | Date | Owner | Exit criteria |
 |-----------|------|-------|---------------|
-| Edge table frozen | Dec 24 | A | Per-player CSV delivered to B; band re-run confirms FINDINGS.md values |
-| Main correlation and partial rhos confirmed | Dec 27 | B | Numbers match feasibility; robustness checks done |
-| Get-off secondary section done | Dec 28 | B | Bias-adjusted numbers confirmed; OLB exclusion documented |
+| Edge table frozen | Dec 23 | A | Per-player CSV delivered to B; band re-run confirms FINDINGS.md values |
+| Main correlation and partial rhos confirmed | Dec 27 | B | Spearman rho, permutation test, weight-adj partial rho, MW all run on sack_rate |
+| Get-off secondary section done | Dec 28 | B | Bias-adjusted numbers confirmed; n reconciled; OLB exclusion documented |
 | Rules summary + hook draft | Dec 28 | C | Rules note shared; Cole/Fiske hook written with Bain labeled external |
 | All figures (4-6 PNGs) | Dec 30 | B + C | Figures handed to C; captions drafted |
 | Full writeup draft | Jan 2 | C | Draft shared with team; rules compliance noted |
@@ -189,9 +192,9 @@ notebook structure.
 
 | Person | Blocked by | Block clears |
 |--------|------------|-------------|
-| B (correlation work) | A's edge CSV | Dec 24 |
+| B (correlation work) | A's edge CSV | Dec 23 |
 | C (final figures and writeup) | B's figures | Dec 30 |
-| C (Kaggle notebook) | A's pipeline in repo | Dec 24 |
+| C (Kaggle notebook) | A's pipeline in repo | Dec 23 |
 
 ---
 
@@ -203,7 +206,7 @@ notebook structure.
 | Weight+speed adjustment leaves arm non-significant in the final notebook | Report both adjusted and unadjusted; "no clear independent effect after full adjustment" is the correct framing; sack_rate rho = 0.421 at n = 97 stays the headline |
 | Small n per band (>= 34" band: n = 7) | Show the band; note n explicitly; the main claim is about the < 32" floor, not an upper threshold |
 | Kaggle notebook environment differs from local (Python version, pandas version) | Test on Kaggle before Jan 5; freeze library versions in a requirements cell |
-| Holiday slowdowns (Dec 24-25, Dec 31-Jan 1) | Milestones are set before the breaks; Dec 24 and Dec 28 targets allow buffer for the lighter holiday period |
+| Holiday slowdowns (Dec 24-25, Dec 31-Jan 1) | Edge table milestone is Dec 23 (day before Christmas); Dec 28 falls between the two breaks; Dec 31-Jan 1 falls between figures (Dec 30) and writeup (Jan 2), leaving Jan 2 as the recovery day |
 | Kaggle notebook compute limits | Limit figures to what the notebook can produce in a reasonable run time; keep the analysis to the three core files (combine_results, player_play, players) |
 
 ---
@@ -231,7 +234,9 @@ Before hitting the Kaggle submit button, confirm all of the following:
 - [ ] Edge table pipeline is reproducible and documented (arm, weight, speed,
       snaps, sacks, sack_rate, get_off)
 - [ ] Band values re-run on sack_rate (not pressure_rate) and match FINDINGS.md
-- [ ] Main correlation, partial rhos, and robustness checks are in the notebook
+- [ ] Main correlation confirmed; permutation test run for sack_rate (not just pressure_rate)
+- [ ] Weight-adjusted partial rho and MW significance test run on sack_rate (not just pressure_rate)
+- [ ] Robustness checks (snap threshold, edge definition) in the notebook
 - [ ] The arm-pressure confound is documented (transparency figure)
 - [ ] The get_off section uses the bias-adjusted estimate (rho = -0.361) and
       excludes OLBs

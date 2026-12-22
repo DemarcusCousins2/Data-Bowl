@@ -23,7 +23,7 @@ been corrected or removed.
 
 | # | Topic | Usable n | Key signal (after adjustment) | Min det. r (80% pwr) | Effort | Verdict |
 |---|-------|----------|-------------------------------|----------------------|--------|---------|
-| 1 | **Arm length** (edge-rush sack rate) | 97 edge rushers (EDGE+OLB+DE, >=50 snaps) | rho(arm, sack_rate)=0.421 [0.242,0.573]; weight-adj partial r=0.192 [0.013,0.376] | 0.281 | Low. 3 files, no game-tracking join. | **RECOMMENDED.** Sack-rate result is unbiased. Falsifiers passed. |
+| 1 | **Arm length** (edge-rush sack rate) | 97 edge rushers (EDGE+OLB+DE, >=50 snaps) | rho(arm, sack_rate)=0.421 [0.242,0.573]; weight-adj partial r=0.192 [0.013,0.376] from pressure_rate analysis (sack_rate partial must be re-run) | 0.281 | Low. 3 files, no game-tracking join. | **RECOMMENDED.** Sack-rate result is unbiased. Falsifiers passed. |
 | 2 | **Get-off burst** (combine split -> in-game get_off -> pressure) | 131 DL (get_off players); 3,418 plays | rho(get_off, pressure_rate) = -0.361 [-0.529,-0.194] bias-adjusted; pass-rush drill accel vs pressure r=0.122 [-0.044,0.290] after weight adj | 0.248 | Medium. Bias adjustment required; OLB excluded (0% coverage). | **SECONDARY only.** The base rho=-0.545 was inflated (13x coverage bias). Adjusted rho=-0.361 is real but weaker. Drill accel does not survive weight adjustment. Do not lead with this. |
 | 3 | **Combine movement fingerprints -> career outcomes** (all positions) | 510 players | peak_speed vs log(total_snaps): rho=-0.03; ngs_final_score dominates (rho=0.47) | 0.124 | Medium. | **DROPPED.** Raw tracking features add nothing. |
 | 4 | **Does the 40 lie** (combine vs game speed) | 497 players | rho(combine_speed, game_speed)=0.665 [0.612,0.711]; 40yd time vs game speed rho=-0.813 | 0.125 | Medium. | **DROPPED as research question.** The 40 is accurate. No interesting finding past validation. |
@@ -59,8 +59,10 @@ is there a threshold below which short arms become a material disadvantage?**
 Three things make it the best submission:
 
 1. **The signal is clean and survives adversarial testing.** rho(arm_length, sack_rate)
-   = 0.421, 95%CI = [0.242, 0.573], n = 97 edge rushers (>=50 snaps). Permutation test
-   (arm vs sack_rate, one-sided, 2000 permutations): p < 0.001. Sacks are entirely
+   = 0.421, 95%CI = [0.242, 0.573], n = 97 edge rushers (>=50 snaps), Fisher-z
+   analytical p < 0.001. The feasibility permutation test (2000 permutations, perm-p
+   < 0.001) was run for arm vs pressure_rate; the equivalent test for arm vs sack_rate
+   must be run in the final notebook. Sacks are entirely
    independent of the get_off recording bias that contaminates the pressure-rate metric.
    The arm-pressure correlation (rho=0.512) was found to be coverage-confounded: within
    coverage-matched groups (get_off coverage tertiles, EDGE+DE only, n=63, OLBs excluded
@@ -68,18 +70,22 @@ Three things make it the best submission:
    rhos: -0.19, -0.20, -0.14, all p>0.38); the arm-sack result is from EDGE+OLB+DE
    (n=97), where sacks carry no such coverage dependency.
 
-2. **The weight adjustment halves the signal but it stays positive.** After controlling
-   for combine_weight, partial rho = 0.192, boot95%CI = [0.013, 0.376]. The lower
-   bound of the CI just clears zero, so the effect is real but arm is partly proxying
-   for body size. After additionally controlling for speed (ten_yd_split, n=77), the
-   point estimate drops to 0.079 (not significant at that reduced sample). The honest
-   claim is that arm length predicts sacks, partly through body size and partly
-   independently, and the precise split cannot be resolved at this n.
+2. **The weight adjustment halves the signal but it stays positive (direction
+   confirmed for pressure_rate; must be re-run for sack_rate).** The feasibility
+   analysis controlled for combine_weight in the arm vs pressure_rate regression and
+   found partial r = 0.192, boot95%CI = [0.013, 0.376] -- the CI clears zero. After
+   additionally controlling for speed (ten_yd_split, n=77), the point estimate drops
+   to 0.079 (not significant). These numbers were computed for pressure_rate, not
+   sack_rate. The direction is expected to hold for sack_rate (arm partly proxies for
+   body size), but the precise values must be confirmed in the final notebook. When
+   full adjustment makes arm non-significant, the report must say "no clear independent
+   effect after full adjustment," never "no effect."
 
 3. **The band analysis answers a concrete football question.** The NFL draft community
    debates specific arm-length cutoffs. The data show: edge rushers with arms below 32"
-   have mean sack rate 0.0020 (95%CI [0.0006,0.0033]) vs 0.0054-0.0070 for the 32"+
-   bands (Mann-Whitney 32-33" > <32": p=0.0001);
+   have mean sack rate 0.0020 vs 0.0054-0.0070 for the 32"+
+   bands (Mann-Whitney 32-33" > <32": p=0.0001, confirmed on pressure_rate bands
+   in the feasibility run; must be re-run on sack_rate in the final notebook);
    above 32" the bands plateau (32-33", 33-34", >=34" CIs all overlap). The story
    is a floor, not a ceiling: short arms are penalized, but longer is not always better
    past 32".
@@ -155,11 +161,11 @@ The game-tracking join is eliminated entirely. The analysis is simpler.
 
 | Risk | Reality check | Mitigation |
 |------|---------------|------------|
-| Weight adjustment attenuates arm to non-significant on n=77 | Confirmed. Speed-adjusted r=0.079 at n=77, p not significant. | Report both; frame as "effect is partly size-mediated." The sack-rate rho=0.421 at n=97 stays the headline. |
-| >=34" band has n=7 | Confirmed. Sack_rate CI for >=34" is wide [0.0010,0.0097]. | Show the band but note n explicitly. The main claim is about <32" floor, not an upper threshold. |
+| Weight adjustment attenuates arm to non-significant on n=77 | Confirmed for pressure_rate (r=0.079 at n=77, not significant); must be re-run for sack_rate. | Report both; frame as "no clear independent effect after full adjustment." The sack-rate rho=0.421 at n=97 stays the headline. |
+| >=34" band has n=7 | Confirmed. CIs for >=34" are wide; exact sack_rate CI must be computed in the final notebook. | Show the band but note n explicitly. The main claim is about <32" floor, not an upper threshold. |
 | Arm-pressure confound | Confirmed by coverage-tertile falsifier. | Use sack_rate as primary outcome throughout. Include the pressure result with its caveat as a transparency exhibit. |
 | OLB excluded from get_off analyses | Confirmed (0% get_off coverage). | Note OLB exclusion; include OLBs in arm_length analysis where they belong. |
-| Small n overall (97 edge rushers) | At rho=0.421 this is above MDE=0.281. Permutation p<0.001. | No fallback needed; this is the right n for this question. Report the limitation honestly. |
+| Small n overall (97 edge rushers) | At rho=0.421 this is above MDE=0.281. Analytical p<0.001; permutation test must be run for sack_rate in the final notebook. | No fallback needed; this is the right n for this question. Report the limitation honestly. |
 
 ### What was dropped and why
 
