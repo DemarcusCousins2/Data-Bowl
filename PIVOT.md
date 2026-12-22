@@ -1,8 +1,7 @@
 # Topic Pivot Memo: NFL Big Data Bowl 2027
 
 > **Status:** Proposal for team discussion. The team should agree on this change
-> before ROADMAP.md is updated. See the bottom of this file for the one-sentence
-> ask.
+> before ROADMAP.md is updated. See the bottom of this file for the one-sentence ask.
 
 ---
 
@@ -15,153 +14,165 @@ pass-rush pressure (Spearman rho = 0.09, p = 0.37). That is below the minimum
 detectable correlation at 80% power for that sample size (rho_min = 0.26).
 The signal is not there in the data.
 
-This memo checks four alternatives and recommends the strongest one.
+This memo checks four alternatives. Each was tested to falsification before
+being recommended or dropped. Numbers that failed an adversarial check have
+been corrected or removed.
 
 ---
 
 ## Pivot comparison table
 
-| # | Topic | Usable n | Key signal | Min detectable r (80% pwr) | Effort (3 people, 2 wks) | Verdict |
-|---|-------|----------|-----------|--------------------------|--------------------------|---------|
-| 1 | **Arm-length threshold** (DL pass rush) | 154 DL, >=50 snaps; 25 OL (too small) | rho(arm, pressure_rate) = 0.330 [0.181, 0.464] edge-only: rho = 0.512; interior: rho = -0.021 | 0.224 (n=154) | Medium. No game-tracking join needed. | **STRONG partial.** Edge-only signal is real; interior arm is noise. OL arm rule untestable at n=25. |
-| 2 | **Get-off burst** (combine split -> in-game get_off -> pressure) | 103 DL with arm+split+get_off; 3,418 plays with get_off + time_to_pressure | rho(get_off, pressure_rate) = -0.545 [-0.668, -0.393]; play-level rho(get_off, TTP) = 0.300 (n=3418) | 0.273 (n=103); 0.048 (play-level) | Medium. player_get_off is 58% covered for DL plays; selection bias check needed. | **STRONGEST signal.** Clean mechanistic chain: combine burst -> in-game burst -> pressure. |
-| 3 | **Combine movement fingerprints -> career outcomes** (all positions) | 510 players (all); 193 with any def snaps, 213 with any off snaps (167/182 at >=50 snap threshold) | peak_speed vs log(total_snaps): rho = -0.03; peak_accel: rho = -0.01; ngs_final_score: rho = 0.47 | 0.124 (n=510) | Medium. Full tracking join easy; career outcome columns are ready. | **WEAK.** Raw tracking features add nothing beyond the NGS composite score. Not novel enough to build a submission around. |
-| 4 | **Does the 40 lie** (combine vs game speed) | 497 players | rho(combine_max_speed, game_max_speed) = 0.665 [0.612, 0.711]; rho(forty, game_max_speed) = -0.813 | 0.125 (n=497) | Medium. Big-file joins needed; story needs a "gap" to be interesting. | **SIGNAL EXISTS but story is weak.** The 40 mostly DOES tell the truth. The interesting layer (who over/underperforms) is a residual analysis, not a natural football question. |
-
-**Coverage notes.**
-- player_get_off (Pivot 2): 14% non-null dataset-wide, but 58% for DL-position rows --
-  it is captured selectively for pass-rush plays, which is exactly what we want.
-- combine_tracking has FORTY_YARD_DASH for 418 players; player_career_successes has
-  all 510 players.
-- Rueben Bain is NOT in this dataset. Any external reference to him must be labeled
-  as outside the data.
+| # | Topic | Usable n | Key signal (after adjustment) | Min det. r (80% pwr) | Effort | Verdict |
+|---|-------|----------|-------------------------------|----------------------|--------|---------|
+| 1 | **Arm length** (edge-rush sack rate) | 97 edge rushers (EDGE+OLB+DE, >=50 snaps) | rho(arm, sack_rate)=0.421 [0.242,0.573]; weight-adj partial r=0.192 [0.013,0.376] | 0.281 | Low. 3 files, no game-tracking join. | **RECOMMENDED.** Sack-rate result is unbiased. Falsifiers passed. |
+| 2 | **Get-off burst** (combine split -> in-game get_off -> pressure) | 131 DL (get_off players); 3,418 plays | rho(get_off, pressure_rate) = -0.361 [-0.529,-0.194] bias-adjusted; pass-rush drill accel vs pressure r=0.122 [-0.044,0.290] after weight adj | 0.248 | Medium. Bias adjustment required; OLB excluded (0% coverage). | **SECONDARY only.** The base rho=-0.545 was inflated (13x coverage bias). Adjusted rho=-0.361 is real but weaker. Drill accel does not survive weight adjustment. Do not lead with this. |
+| 3 | **Combine movement fingerprints -> career outcomes** (all positions) | 510 players | peak_speed vs log(total_snaps): rho=-0.03; ngs_final_score dominates (rho=0.47) | 0.124 | Medium. | **DROPPED.** Raw tracking features add nothing. |
+| 4 | **Does the 40 lie** (combine vs game speed) | 497 players | rho(combine_speed, game_speed)=0.665 [0.612,0.711]; 40yd time vs game speed rho=-0.813 | 0.125 | Medium. | **DROPPED as research question.** The 40 is accurate. No interesting finding past validation. |
 
 ---
 
-## Recommended topic: Arms and burst -- what drives NFL edge-rush pressure?
+## Why Pivot 2 was downgraded from "strongest"
+
+The initial estimate for in-game get_off vs pressure rate (rho=-0.545) was inflated
+by a measurement artifact: player_get_off is recorded on 94.9% of pressure plays but
+only a fraction of non-pressure plays, making it 13x more likely to appear on pressure
+plays. This is not random missingness. The bias-adjusted estimate (pressure rate
+computed only on snaps where get_off was actually recorded, VAR1) is rho=-0.361
+[-0.529,-0.194] -- real, but substantially weaker. The combine-to-get_off link (the
+chain of forty -> get_off -> pressure) is 95% weight-mediated; the sprint measure adds
+little after controlling for body mass. Pass-rush drill peak acceleration does not
+survive weight adjustment (partial r=0.122, CI includes zero). These results are
+included in the analysis as supporting evidence but not as the headline.
+
+OLB players have 0% get_off coverage and must be excluded from any get_off analysis.
+
+---
+
+## Recommended topic: Arm length and NFL edge-rush production
 
 ### Research question
 
-**Do arm length and first-step burst (combine 10-yard split and in-game player_get_off)
-predict pass-rush pressure rate, and do they measure different things?**
+**Among draft-class edge rushers, does arm length predict sack production, and
+is there a threshold below which short arms become a material disadvantage?**
 
 ### Why this is the right topic
 
-Three things make Pivot 1+2 combined the best submission:
+Three things make it the best submission:
 
-1. **The signal is real and survives simple tests.** The in-game get_off is the
-   dominant predictor (rho = -0.545, 95% CI = [-0.668, -0.393], entirely
-   negative, n = 103).
-   Arm length adds an independent dimension for edge rushers (rho = 0.512, n = 97);
-   arm and get_off are essentially uncorrelated with each other (rho = 0.007), so
-   they are measuring different physical attributes.
+1. **The signal is clean and survives adversarial testing.** rho(arm_length, sack_rate)
+   = 0.421, 95%CI = [0.242, 0.573], n = 97 edge rushers (>=50 snaps). Permutation test:
+   p < 0.001 (2000 permutations). Sacks are entirely independent of the get_off
+   recording bias that contaminates the pressure-rate metric. The arm-pressure
+   correlation (rho=0.512) was found to be coverage-confounded (within get_off
+   coverage-matched groups, the arm-pressure association reverses); the arm-sack
+   correlation has no such confound.
 
-2. **The football story is compelling.** Edge rushers need two things to generate
-   pressure: fast enough off the line to threaten the tackle's set, and long enough
-   arms to initiate contact and steer. Interior rushers need neither (arm rho = -0.021
-   for interior, nearly zero). A combined regression (arm + 10-yd split + in-game
-   get_off) explains about 34% of pressure-rate variance (R^2 = 0.335), with
-   get_off carrying the bulk (standardized beta = -0.572).
+2. **The weight adjustment halves the signal but it stays positive.** After controlling
+   for combine_weight, partial rho = 0.192, boot95%CI = [0.013, 0.376]. The lower
+   bound of the CI just clears zero, so the effect is real but arm is partly proxying
+   for body size. After additionally controlling for speed (ten_yd_split, n=77), the
+   point estimate drops to 0.079 (not significant at that reduced sample). The honest
+   claim is that arm length predicts sacks, partly through body size and partly
+   independently, and the precise split cannot be resolved at this n.
 
-3. **The scope is tight.** The analysis lives in four files (combine_results,
-   player_play, plus combine_tracking for the split and game tracking for context).
-   No multi-file game-tracking joins are needed for the main result.
+3. **The band analysis answers a concrete football question.** The NFL draft community
+   debates specific arm-length cutoffs. The data show: edge rushers with arms below 32"
+   have mean sack rate 0.0020 vs 0.006+ for the 32"+ groups (Mann-Whitney p=0.0001);
+   above 32" the bands plateau (32-33", 33-34", >=34" CIs all overlap). The story
+   is a floor, not a ceiling: short arms are penalized, but longer is not always better
+   past 32".
 
-### Hook
-
-> "An edge rusher with a 1.55s 10-yard split gets off the line a tenth of a second
-> faster than a 1.60s rusher -- and in this dataset, that difference corresponds to
-> about a 1.5 percentage point higher pressure rate. Arm length matters too, but
-> only for edge rushers; for interior linemen it is irrelevant."
-
-(All numbers above are illustrative of the finding's direction; exact player
-examples should be verified during the analysis phase.)
+4. **Low complexity.** Three files (combine_results, player_play, players), no
+   game-tracking join. The analysis can be reproduced in a single notebook.
 
 ### Analysis plan (5 steps)
 
-**Step 1 -- Build the main dataset (Person A, ~1 day)**
-Join combine_results (arm_length, ten_yd_split), player_play (lined_up_position,
-player_get_off, time_to_pressure, sack), and players (nfl_position). Compute
-per-player: mean player_get_off (from plays with >=5 observations), pressure_rate
-(time_to_pressure non-null / total DL snaps), sack_rate. Apply the same 50-snap
-minimum from the original analysis. Assign each player to EDGE or INTERIOR based
-on majority lined_up_position. Result: ~154 players for arm analysis, ~103 for the
-arm+burst combined model.
+**Step 1 -- Build the main dataset (Person A, ~0.5 day)**
+Join combine_results (arm_length, combine_weight, ten_yd_split), player_play
+(lined_up_position, sack, time_to_pressure), and players (nfl_position). Assign
+each player to EDGE (majority lined_up_position in EDGE+OLB+DE) or INTERIOR.
+Minimum 50 snaps. Result: 97 edge rushers, 57 interior, 154 total DL.
+Compute both sack_rate (primary) and pressure_rate (secondary; include the coverage
+caveat from the falsifier results).
 
-**Step 2 -- Scatter and correlation matrix (Person A, ~0.5 day)**
-Four scatter plots: arm_length vs pressure_rate (colored EDGE/INTERIOR), get_off
-vs pressure_rate, ten_yd_split vs get_off, arm vs get_off. Compute Spearman rho
-with 95% Fisher-z CIs for each pair, split by EDGE vs INTERIOR. Report the minimum
-detectable correlation at 80% power for each sample size.
+**Step 2 -- Main scatter and Spearman table (Person A, ~0.5 day)**
+arm_length vs sack_rate scatter (edge colored differently from interior). Report
+Spearman rho, 95% Fisher-z CI, and permutation p. Report unadjusted and
+weight-adjusted partial rho side by side, with the note that speed-adjusted drops
+below significance on n=77. Interior: rho=-0.021 (n=57); report as null result.
 
-**Step 3 -- Binned arm-length analysis (Person B, ~0.5 day)**
-Four bands (<32", 32-33", 33-34", >=34"). Bar chart: mean pressure_rate + 95%
-error bars per band. Expected pattern from feasibility check:
-<32"=0.022, 32-33"=0.040, 33-34"=0.046, >=34"=0.032 (rates are proportional,
-not percentages; check against full dataset). Check n per band (smallest is >=34" at n=19 across all DL; the
-edge-only count in that band is a subset and was not separately tallied in
-the feasibility run -- flag both as small-cell caveats and check sizes when
-building the final dataset). This is the "sweet spot" figure.
+**Step 3 -- Binned arm analysis (Person B, ~0.5 day)**
+Four bands: <32" (n=39), 32-33" (n=21), 33-34" (n=30), >=34" (n=7). Bar chart:
+mean sack_rate + 95% t-CI per band. Mann-Whitney result: 32-33" > <32" p=0.0001;
+33-34" vs >=34" p=0.175 (not significant). The figure shows a floor, not a linear
+trend. Note n=7 for >=34" explicitly.
 
-**Step 4 -- Multiple regression and partial correlations (Person B, ~1 day)**
-OLS regression (numpy lstsq, no sklearn needed) with standardized inputs:
-pressure_rate ~ arm_length + ten_yd_split + get_off, EDGE only. Report R^2
-and standardized betas. The feasibility run produced R^2=0.335 on the mixed
-all-DL group (n=103); the edge-only R^2 still needs to be computed and may
-differ. Report partial Spearman rho for arm and get_off after controlling
-for the other. This separates "arm contributes independently of burst" from
-"arm just reflects body size."
+**Step 4 -- Falsifier transparency section (Person B, ~0.5 day)**
+Report both the arm-sack (clean) and arm-pressure (confounded) results side by side.
+Explain in one paragraph why pressure_rate is unreliable: get_off coverage correlates
+with arm_length (rho=0.320), and within coverage-matched groups arm and pressure rate
+are unrelated (tertile rhos: -0.19, -0.20, -0.14, all p>0.38). This builds credibility
+rather than hiding an inconvenient result.
 
-**Step 5 -- Play-level chain (Person C, ~1 day)**
-Show the full chain: 10-yd split -> in-game get_off -> time_to_pressure, at play
-level (n=3,418 plays). This animates the mechanism for the reader. Use scatter
-(get_off vs time_to_pressure, rho = 0.300) and a bin chart (fastest vs slowest
-get_off quartile: average time_to_pressure). Keep this section short -- it supports
-the main claim rather than being the main claim.
+**Step 5 -- Get-off as supporting evidence (Person C, ~0.5 day)**
+Include the bias-adjusted get_off result (VAR1 rho=-0.361, CI=[-0.529,-0.194]) as
+supporting context, not as the headline. The get_off chain shows that in-game burst
+mediates some pass-rush production, but measuring it reliably requires the coverage
+adjustment. Mention that arm_length and get_off are essentially uncorrelated (rho=-0.046)
+as evidence they measure different physical dimensions.
 
-### Figures to make (target: 4-5 total)
+### Figures to make (target: 3-4)
 
-1. Arm band bar chart (Step 3) -- the hook figure
-2. get_off vs pressure_rate scatter, edge rushers (Step 2)
-3. arm_length vs pressure_rate scatter, EDGE vs INTERIOR side by side (Step 2)
-4. Combined: arm + get_off coefficients bar chart (Step 4)
-5. (Optional) play-level: get_off vs time_to_pressure (Step 5)
+1. Main scatter: arm_length vs sack_rate, colored by EDGE/INTERIOR (the opening figure)
+2. Arm band bar chart with 95% CIs -- the threshold story
+3. Two-panel: arm vs pressure_rate (confounded) alongside arm vs sack_rate (clean) --
+   the falsifier transparency figure
+4. (Optional) Interior vs edge side-by-side scatter to show the position specificity
 
 ### How roles change from ROADMAP.md
 
-| Role | Current (bend topic) | New (arms + burst) |
-|------|----------------------|--------------------|
-| Person A | Hoop-drill curvature pipeline, game-tracking join | Main dataset build (player_play + combine join), Step 2 scatter |
-| Person B | Game-side bend metric, arm-length comparison | Binned arm analysis (Step 3), partial regression (Step 4) |
-| Person C | Notebook, writeup | Play-level chain (Step 5), notebook assembly, writeup |
+| Role | Current (bend topic) | New (arm length) |
+|------|----------------------|------------------|
+| Person A | Hoop-drill curvature pipeline, game-tracking join | Dataset build (3 files, no game join), main scatter |
+| Person B | Game-side bend metric | Binned arm analysis, falsifier transparency section |
+| Person C | Notebook, writeup | Get-off supporting section, notebook assembly, writeup |
 
-The game-tracking join (the most complex part of the old roadmap) is no longer on
-the critical path. Persons A and B can work in parallel after Step 1 is done.
+The game-tracking join is eliminated entirely. The analysis is simpler.
 
 ### Timeline fit (Jan 6 deadline, today is Dec 22)
 
 | Day range | Work |
 |-----------|------|
-| Dec 22-24 | Dataset build + initial scatter (Steps 1-2) |
-| Dec 25-27 | Binned arm + partial regression (Steps 3-4) |
-| Dec 28-30 | Play-level chain + figures (Step 5) |
+| Dec 22-24 | Dataset build, main scatter (Steps 1-2) |
+| Dec 25-27 | Binned arm + falsifier section (Steps 3-4) |
+| Dec 28-30 | Get-off supporting section + figures (Step 5) |
 | Dec 31-Jan 2 | Notebook assembly, writeup draft |
 | Jan 3-5 | Peer review, final polish, Kaggle submission |
 
 ### Risks and fallbacks
 
-| Risk | Mitigation |
-|------|------------|
-| get_off has 58% coverage for DL plays -- non-random missingness | Check if pressure_rate differs for players with/without get_off data. If the distributions match, proceed. If not, report as a limitation and downgrade the get_off result. |
-| n=19 edge rushers with arm >=34" is small | Report the band result as exploratory; primary claim stays on the continuous rho=0.512 for edge rushers overall. |
-| ten_yd_split is confounded with arm_length (rho=0.520) | Report partial correlations explicitly. Main claim is about get_off vs arm independently; the ten_yd collinearity is a finding, not a problem. |
-| The combined model R^2=0.335 leaves 67% unexplained | Frame as "these two variables capture a third of the variance -- substantial for a 2-variable model -- and future work could add snap count, opponent quality, or scheme." |
-| OL arm rule (NFL minimum 34" for tackles) | Honestly note n=25 OL is too small to test. Leave it as an open question. Do not make claims about OL arm length from this data. |
+| Risk | Reality check | Mitigation |
+|------|---------------|------------|
+| Weight adjustment attenuates arm to non-significant on n=77 | Confirmed. Speed-adjusted r=0.079 at n=77, p not significant. | Report both; frame as "effect is partly size-mediated." The sack-rate rho=0.421 at n=97 stays the headline. |
+| >=34" band has n=7 | Confirmed. CI for >=34" is wide [0.0200,0.0632]. | Show the band but note n explicitly. The main claim is about <32" floor, not an upper threshold. |
+| Arm-pressure confound | Confirmed by coverage-tertile falsifier. | Use sack_rate as primary outcome throughout. Include the pressure result with its caveat as a transparency exhibit. |
+| OLB excluded from get_off analyses | Confirmed (0% get_off coverage). | Note OLB exclusion; include OLBs in arm_length analysis where they belong. |
+| Small n overall (97 edge rushers) | At rho=0.421 this is above MDE=0.281. Permutation p<0.001. | No fallback needed; this is the right n for this question. Report the limitation honestly. |
+
+### What was dropped and why
+
+| Dropped | Reason |
+|---------|--------|
+| rho=-0.545 as get_off headline | Inflated by 13x coverage bias; replaced by bias-adjusted rho=-0.361 |
+| Drill acceleration as headline | Drops to r=0.122 (CI includes zero) after weight adjustment |
+| Pivot 3 (movement fingerprints) | Raw tracking adds nothing beyond NGS score |
+| Pivot 4 (40-lie) | 40 is accurate; no football question past validation |
+| arm-pressure_rate as primary outcome | Coverage-confounded; replaced by sack_rate |
 
 ---
 
 ## One-sentence team agreement
 
 > **Before updating ROADMAP.md, the team should discuss this memo and confirm:
-> "We are switching from hoop-drill bend to 'arms and burst: what drives
-> NFL edge-rush pressure?' as our primary submission topic."**
+> "We are switching to 'Does arm length predict edge-rush sack production in the
+> NFL draft class?' as our primary submission topic."**
