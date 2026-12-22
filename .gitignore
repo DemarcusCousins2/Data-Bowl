@@ -23,6 +23,7 @@ outputs/
 
 # Process evidence (captured to task evidence directory, not project docs)
 DECISIONS.md
+FINDINGS.md
 code-review.md
 
 # Editor / OS
