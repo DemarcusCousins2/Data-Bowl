@@ -1,7 +1,6 @@
 # Topic Pivot Memo: NFL Big Data Bowl 2027
 
-> **Status:** Proposal for team discussion. The team should agree on this change
-> before ROADMAP.md is updated. See the bottom of this file for the one-sentence ask.
+> **Decision: adopted. See ROADMAP.md for the plan.**
 
 ---
 
@@ -121,8 +120,8 @@ rather than hiding an inconvenient result.
 Include the bias-adjusted get_off result (VAR1 rho=-0.361, CI=[-0.529,-0.194]) as
 supporting context, not as the headline. The get_off chain shows that in-game burst
 mediates some pass-rush production, but measuring it reliably requires the coverage
-adjustment. Mention that arm_length and get_off are essentially uncorrelated (rho=-0.046)
-as evidence they measure different physical dimensions.
+adjustment. Arm length and get_off are essentially uncorrelated in the data (not shown in the
+main results), suggesting they measure different physical dimensions.
 
 ### Figures to make (target: 3-4)
 
@@ -174,8 +173,7 @@ The game-tracking join is eliminated entirely. The analysis is simpler.
 
 ---
 
-## One-sentence team agreement
+## Team decision (recorded)
 
-> **Before updating ROADMAP.md, the team should discuss this memo and confirm:
-> "We are switching to 'Does arm length predict edge-rush sack production in the
-> NFL draft class?' as our primary submission topic."**
+The team adopted this topic on Dec 22, 2026. See [ROADMAP.md](ROADMAP.md) for
+the execution plan, roles, timeline, and submission checklist.

@@ -1,88 +1,94 @@
 # Team Roadmap: NFL Big Data Bowl 2027
 
-> **Proposed topic change: see [PIVOT.md](PIVOT.md).** The feasibility checks found
-> weak signal in the hoop-drill bend topic (rho = 0.09) and stronger alternatives.
-> Read PIVOT.md and agree as a team before updating this file.
-
 > **Replace "Person A / B / C" with your names before sharing this file.**
 
 ---
 
 ## 1. Goal and Research Question
 
-We want to know whether the bend a defensive lineman shows in the combine
-hoop drill (a tight-radius turning run) predicts how well he bends around
-blockers on live NFL pass rushes.  As a second angle, we ask how arm length
-and other physical traits relate to pass-rush efficiency -- arm length gets
-special attention because of recent public discussion about its importance
-for edge rushers.  The player Rueben Bain is NOT in this dataset; any
-mention of him in the writeup must be sourced from outside the data and
-labeled as such.
+**Question:** Among draft-class edge rushers, does arm length predict sack
+production, and is there a threshold below which short arms become a material
+disadvantage?
+
+The twist -- and the main finding -- is that the arm-length signal is partly
+explained by body size.  After controlling for weight, the independent effect
+shrinks; after additionally controlling for speed the point estimate drops
+below significance.  The honest headline is: arm length predicts sack rate for
+edge rushers, but not independently of size.  The report must say "no clear
+independent effect" after full adjustment, never "no effect."
 
 **Deliverable:** A Kaggle submission consisting of a public notebook and a
-writeup.  Big Data Bowl analytics entries typically require a writeup with a
-word limit and a limit on figures and tables, plus a public notebook -- check
-the [2027 competition Overview page](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/overview)
-for the exact format and limits before writing.
+writeup.  Check the
+[2027 competition Overview page](https://www.kaggle.com/competitions/nfl-big-data-bowl-2027/overview)
+for the exact word limit, figure limit, and notebook requirements before writing.
 
 **Deadline:** January 6, 2027, 23:59 UTC.
 
 ---
 
-## 2. Where the Project Stands Now
+## 2. Where the Project Stands
 
-### What is built in the repo
+### What is established (all numbers from FINDINGS.md / final_checks2.log)
+
+**Main result:**
+Spearman rho(arm_length, sack_rate) = 0.421, 95% CI = [0.242, 0.573], n = 97
+edge rushers (EDGE+OLB+DE, >= 50 snaps), permutation p < 0.001 (2000 permutations,
+one-sided).  This is the submission headline.
+
+**What adjustments show (the twist):**
+
+| Adjustment | Partial r | 95% CI | n | Significant? |
+|------------|-----------|--------|---|--------------|
+| None (unadjusted Spearman) | 0.421 | [0.242, 0.573] | 97 | Yes |
+| Controlling for combine_weight | 0.192 | [0.013, 0.376] | 97 | Yes (barely) |
+| Controlling for weight + ten_yd_split | 0.079 | [-0.069, 0.332] | 77 | No |
+
+The arm effect is partly proxying for body size.  The honest claim is that arm
+predicts sacks partly through size and partly independently, but the precise
+split cannot be resolved at this n.
+
+**Arm-length band analysis (sack_rate -- values confirmed in FINDINGS.md;
+must be re-run in the final notebook):**
+
+| Arm band | n | Mean sack rate |
+|----------|---|----------------|
+| < 32" | 39 | 0.0020 |
+| 32-33" | 21 | 0.0070 |
+| 33-34" | 30 | 0.0060 |
+| >= 34" | 7 | 0.0054 |
+
+Mann-Whitney (32-33" > < 32"): p = 0.0001.  Above 32" the bands plateau (CIs
+all overlap).  The story is a floor, not a ceiling: short arms are penalized,
+but longer is not always better past 32".  Note the n = 7 for >= 34" explicitly
+in every figure.
+
+**Why arm vs pressure_rate was dropped as the primary outcome:**
+Arm length correlates with get_off recording coverage (rho = 0.320, p = 0.011),
+and within coverage-matched groups (tertile splits, edge+DE, n = 63) arm and
+pressure rate are unrelated (tertile rhos: -0.19, -0.20, -0.14, all p > 0.38).
+Sacks carry no such recording dependency.  The arm-pressure rho (0.512) is
+confounded; sack_rate (rho = 0.421) is the clean metric.
+
+**Secondary (get-off):**
+Bias-adjusted rho(get_off, pressure_rate) = -0.361, 95% CI = [-0.529, -0.194],
+n = 131 (DL players, OLBs excluded: 0% get_off coverage).  Real signal but
+weaker than initially estimated; not the headline.
+
+**Hook:**
+The public arm-length debate around Rueben Bain.  He is NOT in this dataset --
+label any mention as external to the data.  Then: Myles Cole (36.9 in arms,
+0.5 sacks, 134 snaps -- small sample, note it explicitly) vs Braden Fiske
+(31.0 in arms, 15 sacks, 862 snaps).  The 5.9-inch gap running opposite to
+outcomes is the hook.
+
+**What is built in the repo:**
 
 | Component | File(s) | Status |
 |-----------|---------|--------|
 | Data download script | `scripts/download_data.sh` | Done |
 | Data loader (2027 format + legacy) | `src/databowl/loader.py` | Done |
-| Player-proximity graph starter | `src/databowl/graph.py`, `analysis.py`, `plot.py` | Done (exploratory) |
+| Proximity-graph starter (exploratory, not part of submission) | `src/databowl/graph.py`, etc. | Done |
 | Tests (synthetic data only) | `tests/` | Done, all passing |
-
-The proximity-graph work is an exploratory starter, not the main analysis.
-The main analysis (combine bend vs. game bend vs. outcomes) is in progress.
-
-### What the research has found so far
-
-**Data scope:** 510 draft-class prospects (2023-2025 classes) are tracked.
-Game tracking covers only these prospects, not all 22 players on the field.
-
-**Hoop drill:** 109 DL players ran the hoop drill.  About 62 of them are
-edge rushers (position DE or OLB).  The bend metric is
-`speed x |change_in_heading_per_frame|` (units: yards/s^2, equivalent to
-lateral acceleration).  Combine median is 4.41 yd/s^2.
-
-**Game-side metric:** Per-play peak lateral acceleration, using a >0.15g
-threshold and requiring at least 5 consecutive frames.  Feasibility has been
-confirmed on 10 edge rushers (median game-side peak: 4.37 yd/s^2 -- matches
-the combine median).  The correlation between drill score and game score is
-rho = 0.25 on these 10 players; this sample is too small to interpret yet.
-
-**Combine bend vs. outcomes:** Drill bend score alone barely predicts
-pressure rate (Spearman rho = 0.09, p = 0.37) or sacks (rho = 0.04,
-p = 0.67).  No signal yet from the drill score alone.
-
-**Opening contrast (Cole vs. Fiske):** Myles Cole (arm 36.9 in., rank 7/109
-in drill) has 0.5 sacks in a small sample.  Braden Fiske (arm 31.0 in., rank
-87/109 in drill) has 15 sacks.  The 5.9-inch arm gap runs in the opposite
-direction from outcomes -- that tension is the hook for the writeup.
-
-**Known open problems the team must fix before analysis is final:**
-
-- **(a)** The game-side window currently runs to end-of-play; it must end at
-  the throw or first contact (whichever comes first) to avoid measuring
-  post-rush movement.
-- **(b)** Game-side peaks cluster between 4.0 and 4.8 yd/s^2 -- low spread.
-  The team needs either a better-spread metric or rank-based analysis.
-- **(c)** Play and snap counts do not reconcile for some players (example:
-  Fiske shows 251 plays vs. 862 snaps); root cause unknown.
-- **(d)** The bend metric has not been validated against scouting grades.
-  About 10 players' free NFL.com or similar profiles should be manually
-  checked against the drill score rank before treating the metric as
-  confirmed.
-- **(e)** The host runs Python 3.7 and pandas 1.3.5.  The Kaggle notebook
-  environment may differ -- test the notebook there before the final run.
 
 ---
 
@@ -90,120 +96,115 @@ direction from outcomes -- that tension is the hook for the writeup.
 
 > Replace "Person A", "Person B", "Person C" with your real names.
 
-### Person A -- Data and Tracking Pipeline
+### Person A -- Data Pipeline
 
-**What you own:** Getting clean, correct data into the analysis.
+**What you own:** A reproducible per-player edge table that all analysis builds on.
 
 **Tasks:**
 
 | Task | Done when |
 |------|-----------|
-| Fix the game-side window to end at throw or first contact (fix a) | Game pipeline uses correct event column; output re-run |
-| Fix the play/snap count mismatch for all players (fix c) | Fiske and others reconcile; root cause documented |
-| Expand game-side pipeline from 10 edge rushers to all ~62 | All edge rushers with hoop data have a game-side peak accel value |
-| Data quality checks: null rates, duplicate plays, event-column completeness | Report in a notebook cell or a short markdown note |
+| Join combine_results (arm_length, combine_weight, ten_yd_split), player_play (lined_up_position, sack, time_to_pressure), players (nfl_position) | Joined table produced and verified |
+| Filter to EDGE+OLB+DE, >= 50 snaps | Edge table frozen: 97 players with arm data; snap/sack counts documented |
+| Compute sack_rate = sacks / snaps per player | Rates confirm Fiske (862 snaps, 15 sacks) and Cole (134 snaps, 0.5 sacks) |
+| Compute get_off per player (bias-handling: use only snaps where get_off was recorded; note OLB exclusion) | get_off table frozen with bias-handling rule documented |
+| Re-run the band table on sack_rate (not pressure_rate): < 32", 32-33", 33-34", >= 34" | Band values match FINDINGS.md: 0.0020 / 0.0070 / 0.0060 / 0.0054 |
+| Data quality checks: null rates, duplicate plays, event-column completeness | Report in a notebook cell |
 
-**Handoffs:**
-- Gives Person B: a clean per-player CSV with drill bend score, game-side
-  peak accel (or NaN if not computable), arm length, weight, 40-yard dash,
-  position, and pressure rate.
-- Gives Person C: the confirmed column names and row counts for the figures.
+**Handoffs to Person B:** per-player edge CSV (arm_length, combine_weight, ten_yd_split,
+snaps, sacks, sack_rate, get_off); re-run band table; data-quality note.
 
 ---
 
-### Person B -- Modeling and Validation
+### Person B -- Modeling
 
-**What you own:** The statistical analysis and figures.
+**What you own:** The statistical analysis and robustness checks.
 
 **Tasks:**
 
 | Task | Done when |
 |------|-----------|
-| Arm length vs. pressure rate regression (edge rushers only, controlling for weight, speed, position) | Coefficient, 95% CI, and effect size reported |
-| Combine bend vs. game bend correlation (after fix a data lands) | Scatter plot colored by arm length; Spearman rho + CI reported |
-| Address low spread in game-side peaks (fix b): try rank-based analysis or normalized metric | Method chosen and documented; result stable |
-| Manual scouting check (fix d): look up ~10 players on free NFL.com profiles and check whether drill rank matches the "bendy" label | Validation note written; confidence level updated |
-| Effect-size focus: report Cohen's d or eta^2 alongside p-values throughout | Every result has an effect size, not just a p-value |
+| Spearman rho (arm vs sack_rate), 95% Fisher-z CI, permutation p | Numbers match feasibility: rho = 0.421 [0.242, 0.573], perm-p < 0.001 |
+| Partial rho (arm vs sack_rate, controlling for weight), bootstrap CI | Matches: r = 0.192 [0.013, 0.376] |
+| Partial rho (arm vs sack_rate, controlling for weight + speed, n = 77) | Matches: r = 0.079, not significant; CI reported |
+| Rank-OLS robustness: arm predicting rank(sack_rate), controlling for weight | Method chosen and documented; CI reported |
+| Snap-threshold robustness: check at >= 30 and >= 75 snaps | Whether headline direction holds reported |
+| Edge-definition robustness: check EDGE+DE only (without OLB) | Whether direction holds without OLBs reported |
+| Interior null result: Spearman(arm, sack_rate) for interior players (n approx 57) | Current value confirmed and reported as null |
+| Get-off secondary section: bias-adjusted rho = -0.361, CI, n = 131; OLB exclusion documented | Numbers confirmed in notebook; section written |
 
-**Handoffs:**
-- Gives Person C: final figures (scatter plots, regression plot, distribution
-  of drill scores) as PNG files with descriptive filenames.
-- Gives Person A: flag any data anomaly that surfaces during modeling.
+**Handoffs to Person C:** final figures as PNG files with descriptive filenames;
+stats table; get-off section draft.
 
 ---
 
-### Person C -- Story, Visuals, and Writeup
+### Person C -- Story and Writeup
 
-**What you own:** The Kaggle submission itself.
+**What you own:** The Kaggle notebook and submission.
 
 **Tasks:**
 
 | Task | Done when |
 |------|-----------|
-| Read the 2027 competition rules (Overview and Evaluation pages) and note the exact word limit, figure limit, and notebook requirements | Rules summary shared with team |
-| Draft the opening hook using Cole vs. Fiske, with a short labeled note about Rueben Bain sourced from outside the dataset | Draft written; Bain note is clearly labeled as external |
-| Assemble figures from Person B into the writeup; write captions | Each figure has a caption that says what to read in it |
-| Write the full writeup draft (what, why, how, results, limits) | Draft shared for review by Jan 2 |
-| Build the Kaggle notebook: load data, run analysis, produce figures, all in one clean run | Notebook runs end-to-end without errors on Kaggle; check Python version compatibility (fix e) |
-| Final polish and submission | Submitted by Jan 6 with several hours to spare |
+| Read 2027 competition rules (Overview and Evaluation pages): exact word limit, figure limit, notebook requirements | Rules summary shared with team |
+| Write the hook: Cole vs Fiske, with Rueben Bain labeled as external to the dataset | Draft written; Bain labeled correctly; Cole's small sample noted |
+| Figures (4-6 total): main scatter (arm vs sack_rate, edge/interior colored); band bar chart with 95% CIs; two-panel transparency figure (arm vs pressure confounded, arm vs sack_rate clean); optional interior vs edge side-by-side; get-off scatter | Figures handed to team for review; each has a caption saying what to read |
+| Full writeup in the agreed structure: hook, arm tracks sacks (band chart), the twist (size mediation), secondary get-off, scouting takeaway | Draft shared by Jan 2 |
+| Kaggle notebook: load data, run analysis, produce figures, all in one clean run | Notebook runs end-to-end without errors on Kaggle; Python version compatibility confirmed |
+| Rules compliance: word and figure limits confirmed | Documented before final submission |
+| Final submission | Submitted Jan 6 morning with buffer before 23:59 UTC |
 
-**Handoffs:**
-- Needs Person A's clean CSV before building figures.
-- Needs Person B's final figures and stats before the final writeup draft.
+**Handoffs from:** Person A's edge CSV (needed before figures);
+Person B's figures and stats (needed before final writeup).
 
 ---
 
 ## 4. Timeline
 
+Holiday-lighter days: Dec 24-25 (Christmas) and Dec 31-Jan 1 (New Year).
+Milestones are set to avoid these days; build in slack around them.
+
 | Milestone | Date | Owner | Exit criteria |
 |-----------|------|-------|---------------|
-| Data pipeline frozen | Dec 23 | Person A | Fixes a and c done; per-player CSV delivered to Person B |
-| Analysis results and draft figures | Dec 28 | Person B | Regression, correlation, rank-based result done; PNGs handed to Person C |
-| Full writeup draft | Jan 2 | Person C | Draft shared with team; rules compliance checked |
-| Review and polish | Jan 4 | All | Each person reviews the full draft; comments resolved |
-| Final notebook runs clean end to end | Jan 5 | Person C (with B) | Notebook runs on Kaggle without errors; figures match writeup |
-| Submit | Jan 6 (morning) | Person C | Submitted with several hours before the 23:59 UTC deadline |
-
-**Holiday note:** Dec 24-25 and Dec 31-Jan 1 are lighter days.  Build in
-slack around those dates -- the Dec 23 and Dec 28 milestones are set before
-the holiday breaks on purpose.
+| Edge table frozen | Dec 24 | A | Per-player CSV delivered to B; band re-run confirms FINDINGS.md values |
+| Main correlation and partial rhos confirmed | Dec 27 | B | Numbers match feasibility; robustness checks done |
+| Get-off secondary section done | Dec 28 | B | Bias-adjusted numbers confirmed; OLB exclusion documented |
+| Rules summary + hook draft | Dec 28 | C | Rules note shared; Cole/Fiske hook written with Bain labeled external |
+| All figures (4-6 PNGs) | Dec 30 | B + C | Figures handed to C; captions drafted |
+| Full writeup draft | Jan 2 | C | Draft shared with team; rules compliance noted |
+| Team review and polish | Jan 4 | All | Each person reviews the full draft; comments resolved |
+| Notebook runs clean end-to-end on Kaggle | Jan 5 | C (with B) | No errors; figures match writeup |
+| Submit | Jan 6 (morning) | C | Submitted with several hours before 23:59 UTC |
 
 ---
 
 ## 5. Dependencies and Critical Path
 
-The critical path is:
-
 ```
-Person A (pipeline fixes) --> Person B (analysis) --> Person C (writeup + notebook)
+A (edge table) --> B (analysis + figures) --> C (writeup + notebook)
 ```
 
-- Person B cannot run the full analysis until Person A delivers the clean CSV
-  (target: Dec 23).
-- Person C cannot finalize figures or the writeup until Person B delivers
-  results (target: Dec 28).
-- Person C starts on the opening draft, rules research, and notebook structure
-  in parallel while A and B work.
+C starts in parallel while A and B work: rules research, hook draft,
+notebook structure.
 
-**Who is blocked on whom:**
-
-| Person | Blocked by | When the block clears |
-|--------|------------|-----------------------|
-| B (modeling) | A's clean CSV | Dec 23 |
-| C (final writeup) | B's figures | Dec 28 |
-| C (notebook run) | A's correct pipeline in the repo | Dec 28 |
+| Person | Blocked by | Block clears |
+|--------|------------|-------------|
+| B (correlation work) | A's edge CSV | Dec 24 |
+| C (final figures and writeup) | B's figures | Dec 30 |
+| C (Kaggle notebook) | A's pipeline in repo | Dec 24 |
 
 ---
 
 ## 6. Risks and Fallbacks
 
-| Risk | Likelihood | Fallback |
-|------|------------|----------|
-| Game-side metric stays weak (low correlation with outcomes) | Medium | Fall back to drill score + arm length + physical traits vs. outcomes; drop the combine-to-game transfer claim |
-| Small n (62 edge rushers) means wide confidence intervals | High | Report effect sizes and CIs throughout; frame as a proof-of-concept study |
-| Holiday slowdowns (Dec 24-25, Dec 31-Jan 1) | High | Milestones are set before the breaks; use slack buffer in the Jan 4 polish day |
-| Kaggle notebook environment differs from local (Python version, pandas version) | Medium | Test on Kaggle early (before Jan 5); freeze library versions in a requirements cell |
-| Manual scouting check (fix d) finds the metric is unreliable | Low | Downgrade confidence level in writeup; keep the metric as exploratory |
+| Risk | Mitigation |
+|------|------------|
+| Band values shift when re-run on sack_rate | Report the final numbers honestly; the floor story holds if < 32" is below 32"+ bands; note if the shape changes from the feasibility run |
+| Weight+speed adjustment leaves arm non-significant in the final notebook | Report both adjusted and unadjusted; "no clear independent effect after full adjustment" is the correct framing; sack_rate rho = 0.421 at n = 97 stays the headline |
+| Small n per band (>= 34" band: n = 7) | Show the band; note n explicitly; the main claim is about the < 32" floor, not an upper threshold |
+| Kaggle notebook environment differs from local (Python version, pandas version) | Test on Kaggle before Jan 5; freeze library versions in a requirements cell |
+| Holiday slowdowns (Dec 24-25, Dec 31-Jan 1) | Milestones are set before the breaks; Dec 24 and Dec 28 targets allow buffer for the lighter holiday period |
+| Kaggle notebook compute limits | Limit figures to what the notebook can produce in a reasonable run time; keep the analysis to the three core files (combine_results, player_play, players) |
 
 ---
 
@@ -211,38 +212,35 @@ Person A (pipeline fixes) --> Person B (analysis) --> Person C (writeup + notebo
 
 ### Git workflow
 
-- **Never commit data files.** The `data/` folder is gitignored.
+- **Never commit data files.** The `data/` directory is gitignored.
   Run `./scripts/download_data.sh` to get data locally.
-- One branch per task, named clearly (e.g., `fix/game-window`,
-  `analysis/arm-length-regression`).
+- One branch per task (e.g., `data/edge-table`, `analysis/arm-sack`,
+  `writeup/notebook`).
 - A teammate reviews the branch before merging to main.
-- Keep pull requests small (aim for one task per PR).
+- Keep pull requests small: one task per PR.
 
 ### Daily async check-in
 
-Each person posts a short note once a day (Slack, group chat, or wherever
-the team communicates) covering: done since yesterday, working on today,
-any blockers.  This replaces a live standup so it works across time zones
-and schedules.
+Each person posts a short note once a day covering: done since yesterday,
+working on today, any blockers.  This works across time zones and schedules.
 
-### Where notes live
-
-Analysis notes, data-quality observations, and open questions live in
-`ROADMAP.md` (this file) and in notebook markdown cells.  Decisions made
-during analysis should be noted in the relevant notebook or in a short
-comment in the code, so the team can reconstruct why something was done.
-
-### Definition of done -- submission checklist
+### Submission checklist
 
 Before hitting the Kaggle submit button, confirm all of the following:
 
-- [ ] Fixes a, b, c, and d are complete and documented
-- [ ] The scouting validation (fix d) is written up in the notebook
-- [ ] Every result has an effect size, not just a p-value
-- [ ] The Bain note in the writeup is clearly labeled as external
+- [ ] Edge table pipeline is reproducible and documented (arm, weight, speed,
+      snaps, sacks, sack_rate, get_off)
+- [ ] Band values re-run on sack_rate (not pressure_rate) and match FINDINGS.md
+- [ ] Main correlation, partial rhos, and robustness checks are in the notebook
+- [ ] The arm-pressure confound is documented (transparency figure)
+- [ ] The get_off section uses the bias-adjusted estimate (rho = -0.361) and
+      excludes OLBs
+- [ ] The Rueben Bain note is clearly labeled as external to the dataset
+- [ ] Cole's small sample (134 snaps) is noted wherever he is mentioned
+- [ ] Every result has a confidence interval, not just a p-value
+- [ ] The writeup is within the word and figure limits from the 2027 rules
 - [ ] The notebook runs end-to-end without errors on Kaggle (not just locally)
 - [ ] Python and library versions in the notebook match what was used for analysis
-- [ ] The writeup is within the word and figure limits from the 2027 rules
 - [ ] The writeup has a clear limitations section
 - [ ] Data files are NOT committed to the repo
-- [ ] Submitted with at least a few hours before the Jan 6 23:59 UTC deadline
+- [ ] Submitted with at least a few hours before the Jan 6, 2027 23:59 UTC deadline
