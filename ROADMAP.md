@@ -1,5 +1,9 @@
 # Team Roadmap: NFL Big Data Bowl 2027
 
+> **Proposed topic change: see [PIVOT.md](PIVOT.md).** The feasibility checks found
+> weak signal in the hoop-drill bend topic (rho = 0.09) and stronger alternatives.
+> Read PIVOT.md and agree as a team before updating this file.
+
 > **Replace "Person A / B / C" with your names before sharing this file.**
 
 ---

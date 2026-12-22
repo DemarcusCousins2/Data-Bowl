@@ -1,5 +1,8 @@
 # NFL Big Data Bowl 2027 -- Player-Proximity Graph Analysis
 
+> **Proposed topic change:** See [PIVOT.md](PIVOT.md) for the pivot analysis and
+> recommendation. The team should read and agree on it before the roadmap is updated.
+
 > **Team roadmap and submission plan:** [ROADMAP.md](ROADMAP.md) --
 > research question, roles, timeline, and definition of done for the Jan 6 submission.
 
