@@ -25,7 +25,7 @@ This memo checks four alternatives and recommends the strongest one.
 |---|-------|----------|-----------|--------------------------|--------------------------|---------|
 | 1 | **Arm-length threshold** (DL pass rush) | 154 DL, >=50 snaps; 25 OL (too small) | rho(arm, pressure_rate) = 0.330 [0.181, 0.464] edge-only: rho = 0.512; interior: rho = -0.021 | 0.224 (n=154) | Medium. No game-tracking join needed. | **STRONG partial.** Edge-only signal is real; interior arm is noise. OL arm rule untestable at n=25. |
 | 2 | **Get-off burst** (combine split -> in-game get_off -> pressure) | 103 DL with arm+split+get_off; 3,418 plays with get_off + time_to_pressure | rho(get_off, pressure_rate) = -0.545 [-0.668, -0.393]; play-level rho(get_off, TTP) = 0.300 (n=3418) | 0.273 (n=103); 0.048 (play-level) | Medium. player_get_off is 58% covered for DL plays; selection bias check needed. | **STRONGEST signal.** Clean mechanistic chain: combine burst -> in-game burst -> pressure. |
-| 3 | **Combine movement fingerprints -> career outcomes** (all positions) | 510 players (all); 193 with def snaps, 182 with off snaps | peak_speed vs log(total_snaps): rho = -0.03; peak_accel: rho = -0.01; ngs_final_score: rho = 0.47 | 0.124 (n=510) | Medium. Full tracking join easy; career outcome columns are ready. | **WEAK.** Raw tracking features add nothing beyond the NGS composite score. Not novel enough to build a submission around. |
+| 3 | **Combine movement fingerprints -> career outcomes** (all positions) | 510 players (all); 193 with any def snaps, 213 with any off snaps (167/182 at >=50 snap threshold) | peak_speed vs log(total_snaps): rho = -0.03; peak_accel: rho = -0.01; ngs_final_score: rho = 0.47 | 0.124 (n=510) | Medium. Full tracking join easy; career outcome columns are ready. | **WEAK.** Raw tracking features add nothing beyond the NGS composite score. Not novel enough to build a submission around. |
 | 4 | **Does the 40 lie** (combine vs game speed) | 497 players | rho(combine_max_speed, game_max_speed) = 0.665 [0.612, 0.711]; rho(forty, game_max_speed) = -0.813 | 0.125 (n=497) | Medium. Big-file joins needed; story needs a "gap" to be interesting. | **SIGNAL EXISTS but story is weak.** The 40 mostly DOES tell the truth. The interesting layer (who over/underperforms) is a residual analysis, not a natural football question. |
 
 **Coverage notes.**
@@ -50,7 +50,8 @@ predict pass-rush pressure rate, and do they measure different things?**
 Three things make Pivot 1+2 combined the best submission:
 
 1. **The signal is real and survives simple tests.** The in-game get_off is the
-   dominant predictor (rho = -0.545, 95% CI entirely below -0.39, n = 103).
+   dominant predictor (rho = -0.545, 95% CI = [-0.668, -0.393], entirely
+   negative, n = 103).
    Arm length adds an independent dimension for edge rushers (rho = 0.512, n = 97);
    arm and get_off are essentially uncorrelated with each other (rho = 0.007), so
    they are measuring different physical attributes.
@@ -97,13 +98,17 @@ detectable correlation at 80% power for each sample size.
 Four bands (<32", 32-33", 33-34", >=34"). Bar chart: mean pressure_rate + 95%
 error bars per band. Expected pattern from feasibility check:
 <32"=0.022, 32-33"=0.040, 33-34"=0.046, >=34"=0.032 (rates are proportional,
-not percentages; check against full dataset). Check n per band (smallest is >=34"
-at n=19 EDGE -- flag as a small-cell caveat). This is the "sweet spot" figure.
+not percentages; check against full dataset). Check n per band (smallest is >=34" at n=19 across all DL; the
+edge-only count in that band is a subset and was not separately tallied in
+the feasibility run -- flag both as small-cell caveats and check sizes when
+building the final dataset). This is the "sweet spot" figure.
 
 **Step 4 -- Multiple regression and partial correlations (Person B, ~1 day)**
 OLS regression (numpy lstsq, no sklearn needed) with standardized inputs:
-pressure_rate ~ arm_length + ten_yd_split + get_off, EDGE only. Report R^2,
-standardized betas, and partial Spearman rho for arm and get_off after controlling
+pressure_rate ~ arm_length + ten_yd_split + get_off, EDGE only. Report R^2
+and standardized betas. The feasibility run produced R^2=0.335 on the mixed
+all-DL group (n=103); the edge-only R^2 still needs to be computed and may
+differ. Report partial Spearman rho for arm and get_off after controlling
 for the other. This separates "arm contributes independently of burst" from
 "arm just reflects body size."
 
