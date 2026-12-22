@@ -60,12 +60,14 @@ is there a threshold below which short arms become a material disadvantage?**
 Three things make it the best submission:
 
 1. **The signal is clean and survives adversarial testing.** rho(arm_length, sack_rate)
-   = 0.421, 95%CI = [0.242, 0.573], n = 97 edge rushers (>=50 snaps). Permutation test:
-   p < 0.001 (2000 permutations). Sacks are entirely independent of the get_off
-   recording bias that contaminates the pressure-rate metric. The arm-pressure
-   correlation (rho=0.512) was found to be coverage-confounded (within get_off
-   coverage-matched groups, the arm-pressure association reverses); the arm-sack
-   correlation has no such confound.
+   = 0.421, 95%CI = [0.242, 0.573], n = 97 edge rushers (>=50 snaps). Permutation test
+   (arm vs sack_rate, one-sided, 2000 permutations): p < 0.001. Sacks are entirely
+   independent of the get_off recording bias that contaminates the pressure-rate metric.
+   The arm-pressure correlation (rho=0.512) was found to be coverage-confounded: within
+   coverage-matched groups (get_off coverage tertiles, EDGE+DE only, n=63, OLBs excluded
+   because they have 0% get_off coverage), the arm-pressure association reverses (tertile
+   rhos: -0.19, -0.20, -0.14, all p>0.38); the arm-sack result is from EDGE+OLB+DE
+   (n=97), where sacks carry no such coverage dependency.
 
 2. **The weight adjustment halves the signal but it stays positive.** After controlling
    for combine_weight, partial rho = 0.192, boot95%CI = [0.013, 0.376]. The lower
@@ -77,7 +79,8 @@ Three things make it the best submission:
 
 3. **The band analysis answers a concrete football question.** The NFL draft community
    debates specific arm-length cutoffs. The data show: edge rushers with arms below 32"
-   have mean sack rate 0.0020 vs 0.006+ for the 32"+ groups (Mann-Whitney p=0.0001);
+   have mean sack rate 0.0020 (95%CI [0.0006,0.0033]) vs 0.0054-0.0070 for the 32"+
+   bands (Mann-Whitney 32-33" > <32": p=0.0001);
    above 32" the bands plateau (32-33", 33-34", >=34" CIs all overlap). The story
    is a floor, not a ceiling: short arms are penalized, but longer is not always better
    past 32".
@@ -154,7 +157,7 @@ The game-tracking join is eliminated entirely. The analysis is simpler.
 | Risk | Reality check | Mitigation |
 |------|---------------|------------|
 | Weight adjustment attenuates arm to non-significant on n=77 | Confirmed. Speed-adjusted r=0.079 at n=77, p not significant. | Report both; frame as "effect is partly size-mediated." The sack-rate rho=0.421 at n=97 stays the headline. |
-| >=34" band has n=7 | Confirmed. CI for >=34" is wide [0.0200,0.0632]. | Show the band but note n explicitly. The main claim is about <32" floor, not an upper threshold. |
+| >=34" band has n=7 | Confirmed. Sack_rate CI for >=34" is wide [0.0010,0.0097]. | Show the band but note n explicitly. The main claim is about <32" floor, not an upper threshold. |
 | Arm-pressure confound | Confirmed by coverage-tertile falsifier. | Use sack_rate as primary outcome throughout. Include the pressure result with its caveat as a transparency exhibit. |
 | OLB excluded from get_off analyses | Confirmed (0% get_off coverage). | Note OLB exclusion; include OLBs in arm_length analysis where they belong. |
 | Small n overall (97 edge rushers) | At rho=0.421 this is above MDE=0.281. Permutation p<0.001. | No fallback needed; this is the right n for this question. Report the limitation honestly. |
